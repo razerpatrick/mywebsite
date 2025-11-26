@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>บันทึกคะแนน</title>
+<style>
+    body {
+        font-family: Arial;
+        background: #f1f1f1;
+        padding-top: 50px;
+        text-align: center;
+    }
+    .box {
+        background: white;
+        width: 400px;
+        margin: auto;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+    }
+    input {
+        width: 90%;
+        padding: 10px;
+        margin: 7px 0;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+    }
+    button {
+        width: 95%;
+        padding: 12px;
+        font-size: 16px;
+        background: #28a745;
+        color: white;
+        border: none;
+        margin-top: 15px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #218838;
+    }
+    #msg {
+        margin-top: 15px;
+        font-size: 17px;
+    }
+</style>
+</head>
+<body>
+
+<div class="box">
+    <h2>ระบบบันทึกคะแนน</h2>
+
+    <input type="text" id="fname" placeholder="ชื่อ">
+    <input type="text" id="lname" placeholder="นามสกุล">
+    <input type="text" id="score" placeholder="คะแนน (0-100)">
+    
+    <button onclick="saveData()">บันทึกข้อมูล</button>
+
+    <div id="msg"></div>
+</div>
+
+<script>
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxhs1-95ZZX4Uv5LJJZE_FY0J0wa_r6hhstC7A073hmbVhqYV6ye6-R5amX3fsB2CwTOw/exec";  // <-- ใส่ URL ของคุณ
+
+function saveData() {
+    let fname = document.getElementById("fname").value.trim();
+    let lname = document.getElementById("lname").value.trim();
+    let scoreText = document.getElementById("score").value.trim();
+    let msg = document.getElementById("msg");
+
+    // ตรวจสอบว่าชื่อครบ
+    if (fname === "" || lname === "") {
+        msg.style.color = "red";
+        msg.innerHTML = "⚠ กรุณากรอกชื่อและนามสกุลให้ครบ";
+        return;
+    }
+
+    // ตรวจว่าคะแนนเป็นจำนวนเต็ม
+    if (!/^\d+$/.test(scoreText)) {
+        msg.style.color = "red";
+        msg.innerHTML = "⚠ คะแนนต้องเป็นจำนวนเต็มเท่านั้น";
+        return;
+    }
+
+    let score = parseInt(scoreText);
+    
+    if (score < 0 || score > 100) {
+        msg.style.color = "red";
+        msg.innerHTML = "⚠ คะแนนต้องอยู่ระหว่าง 0 - 100";
+        return;
+    }
+
+    // คำนวณเกรด
+    let grade = "";
+    if (score >= 80) grade = "A";
+    else if (score >= 70) grade = "B";
+    else if (score >= 60) grade = "C";
+    else if (score >= 50) grade = "D";
+    else grade = "F";
+
+    // ส่งข้อมูลไป Google Sheet
+    fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+            firstName: fname,
+            lastName: lname,
+            score: score,
+            grade: grade
+        })
+    })
+    .then(res => res.text())
+    .then(data => {
+        msg.style.color = "green";
+        msg.innerHTML = "✔ บันทึกข้อมูลเรียบร้อยแล้ว!";
+    })
+    .catch(err => {
+        msg.style.color = "red";
+        msg.innerHTML = "❌ Error: ไม่สามารถบันทึกข้อมูลได้";
+    });
+}
+</script>
+
+</body>
+</html>
